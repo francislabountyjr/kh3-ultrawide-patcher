@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible patcher defect without sharing game files.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not upload the game executable, backup, or copyrighted game assets.
+  - type: input
+    id: version
+    attributes:
+      label: Patcher version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: storefront
+    attributes:
+      label: Storefront
+      options: [Epic Games Store, Steam, Other]
+    validations:
+      required: true
+  - type: input
+    id: resolution
+    attributes:
+      label: Resolution
+      placeholder: 3440x1440
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Complete command and output
+      description: Paths and SHA-256 hashes are acceptable. Remove personal information.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checklist
+      options:
+        - label: I closed the game before running the patcher.
+          required: true
+        - label: I have not attached or linked to a game executable.
+          required: true

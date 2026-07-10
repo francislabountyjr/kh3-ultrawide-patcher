@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build and publish Windows release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install and test
+        run: |
+          python -m pip install -e ".[dev,release]"
+          python -m pytest
+      - name: Verify tag matches package version
+        shell: pwsh
+        run: |
+          $version = python -c "from kh3patch.version import __version__; print(__version__)"
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match package version $version"
+          }
+      - name: Build portable executable
+        run: >-
+          python -m PyInstaller
+          --clean
+          --noconfirm
+          --onefile
+          --console
+          --noupx
+          --paths src
+          --name kh3patch
+          src/kh3patch/__main__.py
+      - name: Generate checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/kh3patch.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  kh3patch.exe" | Set-Content -Encoding ascii dist/kh3patch.exe.sha256
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$env:GITHUB_REF_NAME"
+          dist/kh3patch.exe
+          dist/kh3patch.exe.sha256
+          --verify-tag
+          --generate-notes
+          --title "KH3 Ultrawide Patcher $env:GITHUB_REF_NAME"
