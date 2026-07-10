@@ -125,13 +125,18 @@ def _steam_roots(env: Mapping[str, str]) -> tuple[Path, ...]:
         try:
             import winreg
 
+            registry_api = vars(winreg)
+            current_user = registry_api["HKEY_CURRENT_USER"]
+            local_machine = registry_api["HKEY_LOCAL_MACHINE"]
+            open_key = registry_api["OpenKey"]
+            query_value = registry_api["QueryValueEx"]
             for hive, subkey, value_name in (
-                (winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
-                (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
+                (current_user, r"Software\Valve\Steam", "SteamPath"),
+                (local_machine, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
             ):
                 try:
-                    with winreg.OpenKey(hive, subkey) as registry_key:
-                        value, _ = winreg.QueryValueEx(registry_key, value_name)
+                    with open_key(hive, subkey) as registry_key:
+                        value, _ = query_value(registry_key, value_name)
                     roots.add(Path(value))
                 except OSError:
                     continue

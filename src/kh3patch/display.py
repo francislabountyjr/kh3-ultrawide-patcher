@@ -27,7 +27,7 @@ def detect_primary_resolution(
     if user32 is None:
         import ctypes  # Imported lazily so the package remains testable cross-platform.
 
-        user32 = ctypes.windll.user32
+        user32 = vars(ctypes)["windll"].user32
     with suppress(AttributeError, OSError):
         # PER_MONITOR_AWARE_V2 prevents DPI virtualization of GetSystemMetrics.
         user32.SetProcessDpiAwarenessContext(-4)
