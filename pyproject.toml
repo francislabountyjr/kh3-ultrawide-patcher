@@ -37,7 +37,7 @@ dev = [
 release = [
   "pyinstaller>=6.11",
   # PyInstaller 6.x's altgraph dependency still imports pkg_resources.
-  "setuptools>=75,<81",
+  "setuptools>=75,<84",
 ]
 
 [project.scripts]
